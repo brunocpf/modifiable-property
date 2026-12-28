@@ -1,13 +1,13 @@
-# `com.brunocpf.modifiable-property`
+# Modifiable Property
 
 _A reactive, extensible stat & value-transformation pipeline for C#, Unity, and Godot (powered by R3)_
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Unity-2021%2B-black?logo=unity" />
+  <img src="https://img.shields.io/badge/Unity-2021.3%2B-black?logo=unity" />
   <img src="https://img.shields.io/badge/Godot-4%20(.NET)-478cbf?logo=godotengine&logoColor=white" />
   <img src="https://img.shields.io/badge/.NET-netstandard2.1-512bd4?logo=dotnet&logoColor=white" />
   <img src="https://img.shields.io/nuget/v/BrunoCPF.Modifiable?logo=nuget&label=NuGet" />
-  <img src="https://img.shields.io/badge/R3-Compatible-blue" />
+  <img src="https://img.shields.io/badge/R3-Optional%20in%20Unity-blue" />
   <img src="https://img.shields.io/badge/License-MIT-green" />
   <br>
   <img src="https://img.shields.io/github/stars/brunocpf/modifiable-property?style=social" />
@@ -61,10 +61,16 @@ the assemblies: `ValueBounds` stays in `BrunoCPF.Modifiable.Common.Properties`, 
 
 ### Unity (UPM)
 
-Add via **Package Manager → Add package from git URL**:
+From [OpenUPM](https://openupm.com/packages/dev.bruno-fernandes.modifiable/):
+
+```bash
+openupm add dev.bruno-fernandes.modifiable
+```
+
+Or add via **Package Manager → Add package from git URL**:
 
 ```
-https://github.com/brunocpf/modifiable-property.git?path=unity
+https://github.com/brunocpf/modifiable-property.git?path=unity#v0.6.0
 ```
 
 Or in `Packages/manifest.json`:
@@ -72,20 +78,48 @@ Or in `Packages/manifest.json`:
 ```json
 {
     "dependencies": {
-        "com.brunocpf.modifiable-property": "https://github.com/brunocpf/modifiable-property.git?path=unity"
+        "dev.bruno-fernandes.modifiable": "https://github.com/brunocpf/modifiable-property.git?path=unity#v0.6.0"
     }
 }
 ```
 
-> The package lives in the `unity/` subfolder, hence the `?path=unity` suffix.
+> The package lives in the `unity/` subfolder, hence `?path=unity`; `#v0.6.0` pins the version.
 
-**R3 prerequisite (Unity):** the reactive `BrunoCPF.Modifiable` assembly references R3's core
-`R3.dll` as a precompiled reference, so install the `R3` NuGet package via
-[NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity) before adding this package.
-[`R3.Unity`](https://github.com/Cysharp/R3) (the engine integration: `AddTo(this)`, frame providers)
-is needed only by your own code and the sample, not by the package. R3 must be installed even if
-you only use `BrunoCPF.Modifiable.Core`, because Unity compiles every assembly in the package and
-the reactive one fails without `R3.dll`; the core assembly itself never references it.
+**Upgrading from 0.5.0 or earlier:**
+
+- The package was called `com.brunocpf.modifiable-property`. Replace that entry in `Packages/manifest.json` instead of
+  adding a second one; keeping the old name fails with "does not match the name".
+- If R3 comes from NuGetForUnity, also add the `MODIFIABLE_R3` define (see below), or `ModifiableProperty` won't be compiled.
+
+**R3 is optional.** Without it you get `BrunoCPF.Modifiable.Core`. The reactive `BrunoCPF.Modifiable` assembly
+(`ModifiableProperty`) compiles only when R3 is there:
+
+| How R3 is installed | What to do |
+|---|---|
+| As a Unity package: `org.nuget.r3` or [`com.cysharp.r3`](https://github.com/Cysharp/R3) | Nothing, it turns on by itself |
+| Only through [NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity) | Add `MODIFIABLE_R3` to **Project Settings > Player > Scripting Define Symbols**, for each platform you build |
+
+`org.nuget.r3` isn't in Unity's own registry. Install it with `openupm add org.nuget.r3`, or add the registry to
+`Packages/manifest.json` yourself:
+
+```json
+{
+    "dependencies": {
+        "org.nuget.r3": "1.3.1"
+    },
+    "scopedRegistries": [
+        {
+            "name": "OpenUPM",
+            "url": "https://package.openupm.com",
+            "scopes": ["org.nuget"]
+        }
+    ]
+}
+```
+
+`com.cysharp.r3` (R3.Unity: `AddTo(this)`, frame providers) isn't needed by this package. If you use it, it needs R3's own
+`R3.dll` too, from `org.nuget.r3` or NuGetForUnity. R3.Unity 1.3.1 with `org.nuget.r3` doesn't compile on Unity 7000.0.0b1
+(its own `TimeProvider` conflict); `org.nuget.r3` alone does.
 
 **Assembly definitions:** Assembly-CSharp sees both assemblies automatically. Your own `.asmdef`
 files reference `BrunoCPF.Modifiable.Core` for the pure core, plus `BrunoCPF.Modifiable` for
@@ -307,7 +341,7 @@ Use bounds to enforce static gameplay rules (e.g., HP can’t ever go below 0). 
 You can optionally provide metadata for filtering logic:
 
 ```csharp
-public record DamageContext(Battler Source) : IValueContext;
+public record DamageContext(Battler Source);
 
 hp.AddDelta(-30, new DamageContext(attacker));
 ```
@@ -653,9 +687,9 @@ public class Battler
             {
                 Debug.Log($"{ctx.Source} dealt {-delta.Delta} damage to {this}!");
             }
-            else if (delta.Delta > 0 && delta.Context is HealCtx ctx)
+            else if (delta.Delta > 0 && delta.Context is HealCtx heal)
             {
-                Debug.Log($"{ctx.Source} healed {this} for {delta.Delta} HP!");
+                Debug.Log($"{heal.Source} healed {this} for {delta.Delta} HP!");
             }
         });
     }
@@ -679,7 +713,6 @@ ally.Hp.AddDelta(+20, new HealCtx(ally));
 
 # Roadmap
 
--   [ ] Unity Samples~/ package
 -   [ ] Visual debugging inspector
 
 ---
@@ -694,11 +727,11 @@ ally.Hp.AddDelta(+20, new HealCtx(ally));
 ├── tests/BrunoCPF.Modifiable.Tests/  # engine-free NUnit suite (dotnet test)
 ├── tests/BrunoCPF.Modifiable.SampleCheck/ # compiles unity/Samples~ at C# 9 against a UnityEngine stub
 ├── unity/                            # UPM package (consumed via ?path=unity)
-│   ├── package.json
+│   ├── package.json, README.md, CHANGELOG.md, LICENSE.md
 │   ├── Runtime/                      # the actual source — single source of truth
 │   │   ├── BrunoCPF.Modifiable.Core/ #   pure assembly: modifiers, filters, evaluators, math, bounds
 │   │   └── BrunoCPF.Modifiable/      #   reactive assembly: ModifiableProperty (R3)
-│   └── Samples~/                     # Unity-only MonoBehaviour sample
+│   └── Samples~/                     # Unity-only MonoBehaviour samples
 └── BrunoCPF.Modifiable.slnx
 ```
 

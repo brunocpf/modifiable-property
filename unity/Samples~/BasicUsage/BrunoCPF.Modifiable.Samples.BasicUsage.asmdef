@@ -1,0 +1,30 @@
+{
+  "name": "BrunoCPF.Modifiable.Samples.BasicUsage",
+  "rootNamespace": "BrunoCPF.Modifiable.Samples",
+  "references": [
+    "BrunoCPF.Modifiable.Core",
+    "BrunoCPF.Modifiable"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "MODIFIABLE_R3 || MODIFIABLE_R3_PACKAGE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.cysharp.r3",
+      "expression": "1.0.0",
+      "define": "MODIFIABLE_R3_PACKAGE"
+    },
+    {
+      "name": "org.nuget.r3",
+      "expression": "1.0.0",
+      "define": "MODIFIABLE_R3_PACKAGE"
+    }
+  ],
+  "noEngineReferences": false
+}

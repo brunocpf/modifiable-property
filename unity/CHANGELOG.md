@@ -5,6 +5,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+### Changed
+- **R3 is optional in Unity.** Without it, `BrunoCPF.Modifiable.Core` compiles and works on its own; before, the whole
+  package failed to compile. The reactive `BrunoCPF.Modifiable` assembly compiles when `org.nuget.r3` or `com.cysharp.r3`
+  is installed as a Unity package, or when `MODIFIABLE_R3` is defined.
+  - **Breaking:** if R3 comes only from NuGetForUnity, add `MODIFIABLE_R3` to your Scripting Define Symbols to keep using
+    `ModifiableProperty`.
+- **Breaking:** the Unity package is now `dev.bruno-fernandes.modifiable` (was `com.brunocpf.modifiable-property`).
+  Replace the old entry in `Packages/manifest.json`; don't keep both. Assemblies, namespaces, file GUIDs and the NuGet
+  packages keep their names.
+- The Basic Usage sample no longer needs `R3.Unity`.
+
+### Added
+- A Core Usage sample that doesn't need R3.
+- Unity package metadata (minimum version 2021.3, license, links), and the README, license and changelog inside the package.
+
+### Fixed
+- Disposing a `ModifiableProperty` from one of its own subscribers, filters or modifiers (e.g. "destroy on death") no
+  longer makes `AddDelta`, `SetBaseValue` or `PushModifier` throw `ObjectDisposedException`; the remaining notifications
+  are skipped.
+- README examples that didn't compile.
+
 ## [0.5.0] - 2026-10-29
 ### Changed
 - **Breaking (assembly layout):** the package is split into two assemblies, in Unity and on NuGet.
