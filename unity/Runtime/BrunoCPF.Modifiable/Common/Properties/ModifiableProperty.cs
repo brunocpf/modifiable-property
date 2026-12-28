@@ -258,6 +258,12 @@ namespace BrunoCPF.Modifiable.Common.Properties
         /// </summary>
         private void PublishEffective(TValue effective)
         {
+            // A modifier function may have disposed the property while being evaluated.
+            if (_disposed)
+            {
+                return;
+            }
+
             _currentValue = effective;
             _effective.Value = _currentValue;
         }
@@ -267,8 +273,18 @@ namespace BrunoCPF.Modifiable.Common.Properties
         /// </summary>
         private void CommitModifiers(IReadOnlyList<ModifierEntry<TValue, TSource>> modifiers, TValue effective)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             _currentValue = effective;
             _modifiers.Value = modifiers;
+            if (_disposed)
+            {
+                return;
+            }
+
             _effective.Value = _currentValue;
         }
 
@@ -365,11 +381,32 @@ namespace BrunoCPF.Modifiable.Common.Properties
             // Evaluate before committing so a failing modifier leaves the property unchanged.
             TValue effective = Evaluate(after, _modifiers.Value, _stacking, _operations, steps: null);
 
+            // Any filter, modifier or subscriber may dispose the property (e.g. "destroy on death");
+            // the remaining notifications are then skipped.
+            if (_disposed)
+            {
+                return;
+            }
+
             _currentValue = effective;
             _base.Value = after;
+            if (_disposed)
+            {
+                return;
+            }
+
             _effective.Value = _currentValue;
+            if (_disposed)
+            {
+                return;
+            }
 
             _processedDeltas.OnNext(filtered);
+            if (_disposed)
+            {
+                return;
+            }
+
             _appliedDeltas.OnNext(new DeltaResult<TValue, TSource>(
                 before,
                 delta.Delta,

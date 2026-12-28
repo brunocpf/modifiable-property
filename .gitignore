@@ -26,3 +26,7 @@ MemoryCaptures/
 artifacts/
 out/
 *.nupkg
+
+# Unity 7 writes these beside each asmdef when the package is used from a local folder
+*.gen.csproj
+*.gen.props

@@ -32,6 +32,9 @@ jobs:
       - name: Derive version from tag
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
+      - name: Check that the Unity package has the same version
+        run: test "$(jq -r .version unity/package.json)" = "$VERSION"
+
       - name: Test (gate the release)
         run: dotnet test BrunoCPF.Modifiable.slnx -c Release
 

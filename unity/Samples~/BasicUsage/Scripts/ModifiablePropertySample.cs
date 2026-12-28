@@ -51,7 +51,7 @@ namespace BrunoCPF.Modifiable.Samples
                 {
                     _level.SetBaseValue(3);
                 }
-            }).AddTo(this);
+            }).AddTo(_disposables);
 
             // EXP is clamped when level changes
             _level.Base.Subscribe(toValue =>

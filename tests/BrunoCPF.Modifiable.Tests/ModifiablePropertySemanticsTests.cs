@@ -203,6 +203,74 @@ namespace BrunoCPF.Modifiable.Tests
             Assert.AreEqual(0, emissions);
         }
 
+        [TestCase("base")]
+        [TestCase("effective")]
+        [TestCase("processed")]
+        [TestCase("applied")]
+        [TestCase("filter")]
+        [TestCase("modifier")]
+        public void AddDelta_DisposedByACallback_StopsWithoutThrowing(string from)
+        {
+            var hp = new ModifiableProperty<int, object, string>(10);
+            bool armed = false;
+            int later = 0;
+            void Kill()
+            {
+                if (armed)
+                {
+                    hp.Dispose();
+                }
+            }
+
+            switch (from)
+            {
+                case "base":
+                    hp.Base.Subscribe(_ => Kill());
+                    break;
+                case "effective":
+                    hp.Effective.Subscribe(_ => Kill());
+                    break;
+                case "processed":
+                    hp.ProcessedDeltas.Subscribe(_ => Kill());
+                    break;
+                case "applied":
+                    hp.AppliedDeltas.Subscribe(_ => Kill());
+                    break;
+                case "filter":
+                    hp.PushFilter(d => { Kill(); return d; });
+                    break;
+                default:
+                    hp.PushModifier(v => { Kill(); return v; });
+                    break;
+            }
+
+            hp.AppliedDeltas.Subscribe(_ => later++);
+            armed = true;
+
+            Assert.DoesNotThrow(() => hp.AddDelta(-10));
+            Assert.Throws<ObjectDisposedException>(() => hp.AddDelta(-1));
+            if (from != "applied")
+            {
+                Assert.AreEqual(0, later);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PushModifier_DisposedByASubscriber_StopsWithoutThrowing(bool fromList)
+        {
+            var hp = new ModifiableProperty<int, object, string>(10);
+            bool armed = false;
+            using IDisposable sub = fromList
+                ? hp.Modifiers.Subscribe(_ => { if (armed) { hp.Dispose(); } })
+                : hp.Effective.Subscribe(_ => { if (armed) { hp.Dispose(); } });
+            armed = true;
+
+            IDisposable? handle = null;
+            Assert.DoesNotThrow(() => handle = hp.PushModifier(v => v + 1));
+            Assert.DoesNotThrow(() => handle!.Dispose());
+        }
+
         [Test]
         public void RemoveBySource_NullAndDefaultMatchSourcelessEntries()
         {

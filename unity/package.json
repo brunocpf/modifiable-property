@@ -1,22 +1,41 @@
 {
-  "name": "com.brunocpf.modifiable-property",
-  "version": "0.5.0",
+  "name": "dev.bruno-fernandes.modifiable",
+  "version": "0.6.0",
   "displayName": "Modifiable Property",
-  "description": "Reactive, bounded, and modifiable properties for RPG-style stat systems.",
-  "author": {
-    "name": "Bruno Fernandes"
-  },
+  "description": "Stats with modifiers, filters and bounds for RPG-style games. The core is plain data with no dependencies; install R3 to also get reactive properties you can subscribe to.",
+  "unity": "2021.3",
   "keywords": [
-    "jrpg",
     "rpg",
+    "jrpg",
     "stats",
+    "attributes",
     "modifiers",
-    "reactive"
+    "buffs",
+    "reactive",
+    "r3"
   ],
+  "author": {
+    "name": "Bruno Fernandes",
+    "url": "https://github.com/brunocpf"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/brunocpf/modifiable-property#readme",
+  "changelogUrl": "https://github.com/brunocpf/modifiable-property/blob/main/unity/CHANGELOG.md",
+  "licensesUrl": "https://github.com/brunocpf/modifiable-property/blob/main/LICENSE",
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brunocpf/modifiable-property.git"
+  },
   "samples": [
     {
+      "displayName": "Core Usage",
+      "description": "Evaluates data modifiers and delta filters. Doesn't need R3.",
+      "path": "Samples~/CoreUsage"
+    },
+    {
       "displayName": "Basic Usage",
-      "description": "Shows how to apply deltas, filters, and modifiers to a property.",
+      "description": "Applies deltas, filters and modifiers to a reactive property. Needs R3.",
       "path": "Samples~/BasicUsage"
     }
   ]

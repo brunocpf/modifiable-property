@@ -79,6 +79,30 @@ namespace BrunoCPF.Modifiable.Tests
         }
 
         [Test]
+        public void ReactiveAsmdef_CompilesOnlyWithR3()
+        {
+            JsonElement asmdef = ReadAsmdef("BrunoCPF.Modifiable/BrunoCPF.Modifiable.asmdef");
+            JsonElement[] defines = asmdef.GetProperty("versionDefines").EnumerateArray().ToArray();
+
+            Assert.That(Strings(asmdef, "defineConstraints"), Is.EqualTo(new[] { "MODIFIABLE_R3 || MODIFIABLE_R3_PACKAGE" }));
+            // Two names, because Unity 7 ignores a user's own define when an unmet version define shares its name.
+            Assert.That(
+                defines.Select(item => item.GetProperty("define").GetString()),
+                Is.All.EqualTo("MODIFIABLE_R3_PACKAGE"));
+            Assert.That(
+                defines.Select(item => item.GetProperty("name").GetString()),
+                Is.EquivalentTo(new[] { "com.cysharp.r3", "org.nuget.r3" }));
+        }
+
+        [Test]
+        public void PackageLicense_MatchesTheRepository()
+        {
+            Assert.That(
+                File.ReadAllText(RepoPath("unity/LICENSE.md")),
+                Is.EqualTo(File.ReadAllText(RepoPath("LICENSE"))));
+        }
+
+        [Test]
         public void CoreSources_DoNotUseR3OrUnity()
         {
             string[] offenders = Directory
